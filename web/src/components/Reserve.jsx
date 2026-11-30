@@ -1,0 +1,50 @@
+import { useState } from "react"
+import { motion, AnimatePresence } from "motion/react"
+import { CheckCircle2 } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
+
+export default function ReserveForm() {
+  const [sent, setSent] = useState(false)
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    // TODO: send to the dashboard's backend later
+    console.log("Reservation request:", data)
+    setSent(true)
+  }
+
+  return (
+    <AnimatePresence mode="wait">
+      {sent ? (
+        <motion.div
+          key="done"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex flex-col items-center gap-3 rounded-3xl bg-card p-12 text-center shadow-lg"
+        >
+          <CheckCircle2 className="size-12 text-secondary" />
+          <h3 className="text-2xl">Request received</h3>
+          <p className="text-sm text-base-content/70">We'll confirm your table shortly.</p>
+        </motion.div>
+      ) : (
+        <motion.form
+          key="form"
+          onSubmit={onSubmit}
+          className="grid gap-4 rounded-3xl bg-card p-8 shadow-lg md:grid-cols-2"
+        >
+          <Input name="name" placeholder="Your name" required className="h-12 bg-base-100" />
+          <Input name="phone" type="tel" placeholder="Phone number" required className="h-12 bg-base-100" />
+          <Input name="date" type="date" required className="h-12 bg-base-100" />
+          <Input name="guests" type="number" min="1" max="20" placeholder="Guests" required className="h-12 bg-base-100" />
+          <Textarea name="note" placeholder="Occasion or special requests" className="min-h-28 bg-base-100 md:col-span-2" />
+          <Button type="submit" size="lg" className="rounded-full md:col-span-2 transition-transform hover:-translate-y-0.5">
+            Request a table
+          </Button>
+        </motion.form>
+      )}
+    </AnimatePresence>
+  )
+}

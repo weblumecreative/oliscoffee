@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: oli --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "oli";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #f7efe0;
+  --color-base-200: #ebdcc2;
+  --color-base-300: #dcc9a8;
+  --color-base-content: #3b2a20;
+  --color-primary: #b5651d;
+  --color-primary-content: #fff8ec;
+  --color-secondary: #7a8b69;
+  --color-secondary-content: #fdfaf3;
+  --color-accent: #c9553d;
+  --color-accent-content: #fff8ec;
+  --color-neutral: #3b2a20;
+  --color-neutral-content: #f3e7d3;
+  --radius-box: 1.25rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 9999px;
+}
+
+html, body, #root {
+  background-color: #f7efe0;
+  color: #3b2a20;
+}
+
+body { font-family: "DM Sans", system-ui, sans-serif; }
+h1, h2, h3, .font-display { font-family: "Fraunces", Georgia, serif; }
