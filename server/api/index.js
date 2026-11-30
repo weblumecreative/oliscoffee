@@ -49,7 +49,13 @@ const app = express()
 app.set("trust proxy", 1)
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }))
 
-const allowed = (process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)
+const allowed = [
+  "https://oliscoffeeweb.vercel.app",
+  "https://oliscoffeedashboard.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  ...(process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean),
+]
 app.use(cors({ origin: (origin, cb) => cb(null, !origin || allowed.includes(origin)) }))
 app.use(express.json({ limit: "2mb" }))
 
