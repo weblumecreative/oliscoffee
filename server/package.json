@@ -2,6 +2,11 @@
   "name": "oli-api",
   "version": "1.0.0",
   "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node --env-file=.env dev.js",
+    "start": "node start.js"
+  },
   "description": "",
   "main": "index.js",
   "scripts": {
