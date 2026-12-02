@@ -6,6 +6,7 @@ import crypto from "crypto"
 import { neon } from "@neondatabase/serverless"
 import { v2 as cloudinary } from "cloudinary"
 import { config as defaults } from "../defaults.js"
+import { promisify } from "util"
 
 const sql = neon(process.env.DATABASE_URL)
 cloudinary.config({
@@ -34,6 +35,26 @@ const validToken = (token = "") => {
 }
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest()
 const passwordOk = (input) => !!PASSWORD && crypto.timingSafeEqual(sha(input), sha(PASSWORD))
+
+const scrypt = promisify(crypto.scrypt)
+
+const hashPassword = async (pw) => {
+  const salt = crypto.randomBytes(16).toString("hex")
+  const key = await scrypt(pw, salt, 64)
+  return `${salt}:${key.toString("hex")}`
+}
+const verifyHash = async (pw, stored) => {
+  const [salt, hex] = stored.split(":")
+  const key = await scrypt(pw, salt, 64)
+  const a = Buffer.from(hex, "hex")
+  return a.length === key.length && crypto.timingSafeEqual(a, key)
+}
+// Uses the password saved in the database; falls back to ADMIN_PASSWORD until one is saved
+const checkPassword = async (input) => {
+  const rows = await sql`select value from settings where key = 'admin_password_hash'`
+  if (rows[0]) return verifyHash(String(input), rows[0].value)
+  return passwordOk(input)
+}
 
 const requireAuth = (req, res, next) => {
   if (!validToken((req.headers.authorization || "").replace("Bearer ", ""))) {
@@ -80,10 +101,22 @@ app.post("/api/reservations", reserveLimiter, wrap(async (req, res) => {
   res.json({ ok: true })
 }))
 
-app.post("/api/login", loginLimiter, (req, res) => {
-  if (!passwordOk(req.body?.password ?? "")) return res.status(401).json({ error: "Wrong password" })
+app.post("/api/login", loginLimiter, wrap(async (req, res) => {
+  if (!(await checkPassword(req.body?.password ?? ""))) return res.status(401).json({ error: "Wrong password" })
   res.json({ token: makeToken() })
-})
+}))
+
+app.post("/api/change-password", requireAuth, loginLimiter, wrap(async (req, res) => {
+  const { current = "", next = "" } = req.body || {}
+  if (!(await checkPassword(current))) return res.status(400).json({ error: "Current password is wrong" })
+  if (String(next).length < 8 || String(next).length > 200) {
+    return res.status(400).json({ error: "New password must be at least 8 characters" })
+  }
+  const hash = await hashPassword(String(next))
+  await sql`insert into settings (key, value) values ('admin_password_hash', ${hash})
+            on conflict (key) do update set value = excluded.value`
+  res.json({ ok: true })
+}))
 
 // Owner only
 app.put("/api/content", requireAuth, wrap(async (req, res) => {

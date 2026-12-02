@@ -16,10 +16,11 @@ export const config = {
 
   contact: {
     address: "Dej. Jote St, Addis Ababa",
-    plusCode: "2QJ4+M2P",
-    phone: "",
-    email: "",
-    instagram: "",
+  plusCode: "2QJ4+M2P",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  instagram: "",
     mapsUrl: "https://maps.google.com/?q=Oli's+Coffee+Co+Addis+Ababa",
   },
 

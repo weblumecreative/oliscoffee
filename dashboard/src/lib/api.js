@@ -22,12 +22,17 @@ async function req(path, { method = "GET", body } = {}) {
     window.location.reload() // token expired → back to the login screen
     throw new Error("Session expired")
   }
-  if (!res.ok) throw new Error("Request failed")
+  if (!res.ok) {
+    let msg = "Request failed"
+    try { msg = (await res.json()).error || msg } catch { /* keep default */ }
+    throw new Error(msg)
+  }
   return res.json()
 }
 
 export const api = {
   login: (password) => req("/login", { method: "POST", body: { password } }),
+  changePassword: (current, next) => req("/change-password", { method: "POST", body: { current, next } }),
   getContent: () => req("/content"),
   saveContent: (content) => req("/content", { method: "PUT", body: content }),
   resetContent: () => req("/reset", { method: "POST" }),

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react"
 import { Plus, Pencil, Trash2, Star, X } from "lucide-react"
 import { useContent } from "../lib/ContentContext"
 import Field from "../components/Field"
+import UploadButton from "../components/UploadButton"
 
 const IMAGE_KEYS = ["hero", "interior", "latte", "pastry", "view", "barista"]
 const blank = (category) => ({ id: "", category, name: "", description: "", price: 0, image: "latte", featured: false })
@@ -123,14 +124,28 @@ export default function MenuManager() {
                     </select>
                   </label>
                 </div>
-                <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-base-content/70">Image</span>
-                  <select className="select w-full" value={isKey ? form.image : "custom"} onChange={(e) => set("image", e.target.value === "custom" ? "" : e.target.value)}>
-                    {IMAGE_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
-                    <option value="custom">Custom image link…</option>
-                  </select>
-                </label>
-                {!isKey && <Field label="Image link" placeholder="https://…" value={form.image} onChange={(v) => set("image", v)} />}
+
+                {/* Image: pick a ready-made photo, upload your own, or paste a link */}
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-base-content/70">Image</span>
+                    <select className="select w-full" value={isKey ? form.image : "custom"} onChange={(e) => set("image", e.target.value === "custom" ? "" : e.target.value)}>
+                      {IMAGE_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
+                      <option value="custom">Custom image…</option>
+                    </select>
+                  </label>
+
+                  {form.image && (
+                    <img src={src(form.image)} alt="" className="h-32 w-full rounded-xl bg-base-300 object-cover" onError={(e) => (e.currentTarget.style.opacity = 0.2)} />
+                  )}
+
+                  <UploadButton label="Upload a photo" onUploaded={(url) => set("image", url)} />
+
+                  {!isKey && (
+                    <Field label="Or paste an image link" placeholder="https://…" value={form.image} onChange={(v) => set("image", v)} />
+                  )}
+                </div>
+
                 <label className="flex cursor-pointer items-center gap-3">
                   <input type="checkbox" className="toggle toggle-primary" checked={form.featured} onChange={(e) => set("featured", e.target.checked)} />
                   <span className="text-sm">Show on the home page</span>

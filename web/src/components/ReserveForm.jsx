@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "motion/react"
-import { CheckCircle2 } from "lucide-react"
+import { CheckCircle2, MessageCircle } from "lucide-react"
+import { config } from "@/config"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -10,6 +11,7 @@ export default function ReserveForm() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const [wa, setWa] = useState("")
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -23,6 +25,18 @@ export default function ReserveForm() {
         body: JSON.stringify(data),
       })
       if (!res.ok) throw new Error()
+
+      const num = String(config.contact.whatsapp || "").replace(/\D/g, "")
+      if (num) {
+        const text = [
+          `Hello ${config.site.name}, I'd like to reserve a table.`,
+          `Name: ${data.name}`,
+          `Date: ${data.date}`,
+          `Guests: ${data.guests}`,
+          data.note ? `Note: ${data.note}` : "",
+        ].filter(Boolean).join("\n")
+        setWa(`https://wa.me/${num}?text=${encodeURIComponent(text)}`)
+      }
       setSent(true)
     } catch {
       setError("Couldn't send your request. Please try again or call us.")
@@ -43,6 +57,11 @@ export default function ReserveForm() {
           <CheckCircle2 className="size-12 text-secondary" />
           <h3 className="text-2xl">Request received</h3>
           <p className="text-sm text-base-content/70">We'll confirm your table shortly.</p>
+          {wa && (
+            <a href={wa} target="_blank" rel="noreferrer" className="btn mt-2 rounded-full border-0 bg-[#25D366] text-white hover:bg-[#1ebe5b]">
+              <MessageCircle className="size-4" /> Send details on WhatsApp
+            </a>
+          )}
         </motion.div>
       ) : (
         <motion.form
@@ -56,12 +75,7 @@ export default function ReserveForm() {
           <Input name="guests" type="number" min="1" max="20" placeholder="Guests" required className="h-12 bg-base-100" />
           <Textarea name="note" placeholder="Occasion or special requests" className="min-h-28 bg-base-100 md:col-span-2" />
           {error && <p className="text-sm text-error md:col-span-2">{error}</p>}
-          <Button
-            type="submit"
-            size="lg"
-            disabled={busy}
-            className="rounded-full md:col-span-2 transition-transform hover:-translate-y-0.5"
-          >
+          <Button type="submit" size="lg" disabled={busy} className="rounded-full md:col-span-2 transition-transform hover:-translate-y-0.5">
             {busy ? "Sending…" : "Request a table"}
           </Button>
         </motion.form>
