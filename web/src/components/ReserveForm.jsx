@@ -4,24 +4,32 @@ import { CheckCircle2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
+import { API } from "@/lib/loadContent"
 
 export default function ReserveForm() {
   const [sent, setSent] = useState(false)
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
 
   const onSubmit = async (e) => {
-  e.preventDefault()
-  const data = Object.fromEntries(new FormData(e.currentTarget))
-  try {
-    await fetch("/api/reservations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    })
-  } catch {
-    // still show the confirmation; the owners can follow up by phone
+    e.preventDefault()
+    setError("")
+    setBusy(true)
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    try {
+      const res = await fetch(`${API}/api/reservations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+      if (!res.ok) throw new Error()
+      setSent(true)
+    } catch {
+      setError("Couldn't send your request. Please try again or call us.")
+    } finally {
+      setBusy(false)
+    }
   }
-  setSent(true)
-}
 
   return (
     <AnimatePresence mode="wait">
@@ -47,8 +55,14 @@ export default function ReserveForm() {
           <Input name="date" type="date" required className="h-12 bg-base-100" />
           <Input name="guests" type="number" min="1" max="20" placeholder="Guests" required className="h-12 bg-base-100" />
           <Textarea name="note" placeholder="Occasion or special requests" className="min-h-28 bg-base-100 md:col-span-2" />
-          <Button type="submit" size="lg" className="rounded-full md:col-span-2 transition-transform hover:-translate-y-0.5">
-            Request a table
+          {error && <p className="text-sm text-error md:col-span-2">{error}</p>}
+          <Button
+            type="submit"
+            size="lg"
+            disabled={busy}
+            className="rounded-full md:col-span-2 transition-transform hover:-translate-y-0.5"
+          >
+            {busy ? "Sending…" : "Request a table"}
           </Button>
         </motion.form>
       )}

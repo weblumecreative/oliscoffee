@@ -1,5 +1,7 @@
 import { config } from "@/config"
 
+export const API = import.meta.env.VITE_API_URL || "https://oliscoffee.onrender.com"
+
 const merge = (target, source) => {
   for (const key in source) {
     const v = source[key]
@@ -13,10 +15,14 @@ const merge = (target, source) => {
 }
 
 export async function loadContent() {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 8000)
   try {
-    const res = await fetch("/api/content")
+    const res = await fetch(`${API}/api/content`, { signal: ctrl.signal })
     if (res.ok) merge(config, await res.json())
   } catch {
-    // Server offline: the site just uses the defaults in config.js
+    // API slow or offline: the site shows the defaults in config.js
+  } finally {
+    clearTimeout(timer)
   }
 }

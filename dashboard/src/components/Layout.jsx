@@ -5,8 +5,7 @@ import { UtensilsCrossed, Type, Image as ImageIcon, CalendarCheck, Settings, Log
 import { useContent } from "../lib/ContentContext"
 import { api, auth } from "../lib/api"
 
-const WEBSITE_URL = import.meta.env.DEV ? "http://localhost:5173" : "/"
-
+const WEBSITE_URL = import.meta.env.VITE_WEBSITE_URL || "https://oliscoffeeweb.vercel.app"
 const links = [
   { to: "/menu", label: "Menu", icon: UtensilsCrossed },
   { to: "/sections", label: "Page text", icon: Type },
