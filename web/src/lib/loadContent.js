@@ -1,6 +1,8 @@
 import { config } from "@/config"
 
-export const API = import.meta.env.VITE_API_URL || "https://oliscoffee.onrender.com"
+// Same address as the website: served by the functions in web/api
+export const API = ""
+const CACHE_KEY = "oli_content_cache"
 
 const merge = (target, source) => {
   for (const key in source) {
@@ -15,13 +17,23 @@ const merge = (target, source) => {
 }
 
 export async function loadContent() {
+  // Show the last known content straight away
+  try {
+    const cached = localStorage.getItem(CACHE_KEY)
+    if (cached) merge(config, JSON.parse(cached))
+  } catch { /* storage unavailable */ }
+
   const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), 8000)
+  const timer = setTimeout(() => ctrl.abort(), 6000)
   try {
     const res = await fetch(`${API}/api/content`, { signal: ctrl.signal })
-    if (res.ok) merge(config, await res.json())
+    if (res.ok) {
+      const data = await res.json()
+      merge(config, data)
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)) } catch { /* ignore */ }
+    }
   } catch {
-    // API slow or offline: the site shows the defaults in config.js
+    // Offline or slow: cached or default content stays
   } finally {
     clearTimeout(timer)
   }

@@ -69,6 +69,7 @@ export default function ReserveForm() {
           onSubmit={onSubmit}
           className="grid gap-4 rounded-3xl bg-card p-8 shadow-lg md:grid-cols-2"
         >
+          <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
           <Input name="name" placeholder="Your name" required className="h-12 bg-base-100" />
           <Input name="phone" type="tel" placeholder="Phone number" required className="h-12 bg-base-100" />
           <Input name="date" type="date" required className="h-12 bg-base-100" />

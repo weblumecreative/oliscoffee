@@ -1,5 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL || "https://oliscoffee.onrender.com"
-
+export const BASE = import.meta.env.VITE_API_URL || "https://oliscoffee.onrender.com"
 const KEY = "oli_admin_token"
 export const auth = {
   get: () => localStorage.getItem(KEY),
